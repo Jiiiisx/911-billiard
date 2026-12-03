@@ -1,6 +1,63 @@
 #include "screens.h"
 #include "ui.h"
 
+/* Ikon 4-point sparkle khas Gemini (vektor murni agar tajam di segala resolusi) */
+static void DrawGeminiSparkle(Vector2 center, float outerR, float innerR, Color color) {
+    Vector2 pts[8] = {
+        { center.x,          center.y - outerR },
+        { center.x + innerR, center.y - innerR },
+        { center.x + outerR, center.y          },
+        { center.x + innerR, center.y + innerR },
+        { center.x,          center.y + outerR },
+        { center.x - innerR, center.y + innerR },
+        { center.x - outerR, center.y          },
+        { center.x - innerR, center.y - innerR }
+    };
+    for (int i = 0; i < 8; i++) {
+        Vector2 a = pts[i];
+        Vector2 b = pts[(i + 1) % 8];
+        DrawTriangle(center, b, a, color);
+    }
+    DrawCircleV(center, innerR * 0.65f, Fade(WHITE, 0.85f));
+}
+
+/* Badge credit kecil rata kanan tepat di atas teks versi/footer */
+static void DrawGeminiCredit(float rightX, float bottomY) {
+    const char *prefix = "Co-developed with ";
+    const char *brand  = "Gemini AI";
+    const float fontSize = 14.5f;
+    const float padX     = 11.0f;
+    const float pillH    = 26.0f;
+    const float iconSpan = 16.0f;
+
+    float prefixW = UiMeasureText(prefix, fontSize);
+    float brandW  = UiMeasureTextBold(brand, fontSize);
+    float pillW   = padX + iconSpan + 5.0f + prefixW + brandW + padX;
+
+    Rectangle pill = {
+        rightX - pillW,
+        bottomY - pillH,
+        pillW,
+        pillH
+    };
+
+    Color accent = (Color){ 148, 206, 255, 255 };
+
+    /* Bayangan tipis & latar pill gelap transparan menyatu dengan felt hijau */
+    DrawRectangleRounded((Rectangle){ pill.x, pill.y + 2.0f, pill.width, pill.height },
+                         0.50f, 10, Fade(BLACK, 0.30f));
+    DrawRectangleRounded(pill, 0.50f, 10, (Color){ 12, 30, 20, 178 });
+    DrawRectangleRoundedLinesEx(pill, 0.50f, 10, 1.2f, Fade(accent, 0.45f));
+
+    Vector2 sparklePos = { pill.x + padX + 6.5f, pill.y + pill.height * 0.5f };
+    DrawGeminiSparkle(sparklePos, 6.5f, 1.9f, accent);
+
+    float textX = pill.x + padX + iconSpan + 5.0f;
+    float textY = pill.y + (pill.height - fontSize) * 0.5f;
+    UiDrawText(prefix, textX, textY, fontSize, Fade(UI_COL_TEXT_LIGHT, 0.84f));
+    UiDrawTextBold(brand, textX + prefixW, textY, fontSize, accent);
+}
+
 static void DrawProceduralMenuBg(void) {
     /* Latar dinding kayu pub gelap */
     DrawRectangleGradientV(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT,
@@ -53,6 +110,9 @@ void UpdateDrawMenuScreen(AppState *app, const GameAssets *assets) {
             app->previousScreen = SCREEN_MENU;
             app->currentScreen  = SCREEN_LEADERBOARD;
         }
+
+        /* Credit kecil Gemini AI sejajar kanan tepat di atas v1.0.0 */
+        DrawGeminiCredit(1251.0f, 631.0f);
         return;
     }
 
@@ -79,5 +139,6 @@ void UpdateDrawMenuScreen(AppState *app, const GameAssets *assets) {
         app->currentScreen  = SCREEN_LEADERBOARD;
     }
 
+    DrawGeminiCredit(VIRTUAL_WIDTH - 26.0f, VIRTUAL_HEIGHT - 64.0f);
     UiDrawFooter("v1.0.0", "Kelompok 4 | Billiard Game");
 }
