@@ -1,0 +1,17 @@
+# Build artifacts
+*.exe
+*.o
+*.obj
+*.out
+*.pdb
+*.ilk
+
+# Blender auto-backups
+*.blend1
+*.blend2
+
+# Editor / OS junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
