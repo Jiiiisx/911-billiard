@@ -21,8 +21,8 @@ static void DrawGeminiSparkle(Vector2 center, float outerR, float innerR, Color 
     DrawCircleV(center, innerR * 0.65f, Fade(WHITE, 0.85f));
 }
 
-/* Badge credit kecil rata kanan tepat di atas teks versi/footer */
-static void DrawGeminiCredit(float rightX, float bottomY) {
+/* Badge credit kecil di pojok kanan atas Main Menu */
+static void DrawGeminiCredit(float rightX, float topY) {
     const char *prefix = "Co-developed with ";
     const char *brand  = "Gemini AI";
     const float fontSize = 14.5f;
@@ -36,17 +36,17 @@ static void DrawGeminiCredit(float rightX, float bottomY) {
 
     Rectangle pill = {
         rightX - pillW,
-        bottomY - pillH,
+        topY,
         pillW,
         pillH
     };
 
     Color accent = (Color){ 148, 206, 255, 255 };
 
-    /* Bayangan tipis & latar pill gelap transparan menyatu dengan felt hijau */
+    /* Bayangan tipis & latar pill gelap transparan menyatu dengan dinding pub */
     DrawRectangleRounded((Rectangle){ pill.x, pill.y + 2.0f, pill.width, pill.height },
-                         0.50f, 10, Fade(BLACK, 0.30f));
-    DrawRectangleRounded(pill, 0.50f, 10, (Color){ 12, 30, 20, 178 });
+                         0.50f, 10, Fade(BLACK, 0.35f));
+    DrawRectangleRounded(pill, 0.50f, 10, (Color){ 18, 16, 18, 188 });
     DrawRectangleRoundedLinesEx(pill, 0.50f, 10, 1.2f, Fade(accent, 0.45f));
 
     Vector2 sparklePos = { pill.x + padX + 6.5f, pill.y + pill.height * 0.5f };
@@ -111,8 +111,8 @@ void UpdateDrawMenuScreen(AppState *app, const GameAssets *assets) {
             app->currentScreen  = SCREEN_LEADERBOARD;
         }
 
-        /* Credit kecil Gemini AI sejajar kanan tepat di atas v1.0.0 */
-        DrawGeminiCredit(1251.0f, 631.0f);
+        /* Credit kecil Gemini AI di pojok kanan atas */
+        DrawGeminiCredit(VIRTUAL_WIDTH - 26.0f, 22.0f);
         return;
     }
 
@@ -139,6 +139,6 @@ void UpdateDrawMenuScreen(AppState *app, const GameAssets *assets) {
         app->currentScreen  = SCREEN_LEADERBOARD;
     }
 
-    DrawGeminiCredit(VIRTUAL_WIDTH - 26.0f, VIRTUAL_HEIGHT - 64.0f);
+    DrawGeminiCredit(VIRTUAL_WIDTH - 26.0f, 22.0f);
     UiDrawFooter("v1.0.0", "Kelompok 4 | Billiard Game");
 }
